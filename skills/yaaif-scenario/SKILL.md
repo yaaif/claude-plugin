@@ -2,7 +2,8 @@
 name: yaaif-scenario
 description: >-
   Create or maintain a YAA\F Scenario (Agent Spec): segments, architecture
-  slots, bindings, workflow_design, coverage, and bidirectional catalog sync.
+  slots, bindings, workflow_design, managed objects (run graders, triggers,
+  sandbox environments), coverage, and bidirectional catalog sync.
   Use when the user asks to create a spec/scenario, keep it in sync with live
   objects, sync objects from the spec, or Admin UI Open in Claude Code selected a
   spec_id.
@@ -51,6 +52,9 @@ When the prompt includes `spec_id` (and usually `slug` / `name`):
      `slot_key` so they bind automatically
    - Graphs: edit `workflow_design` (or create workflow with `spec_id` and omit
      `workflow_graph` to seed), then preview/apply a to-objects sync
+   - Run graders, triggers, sandbox environments: edit the `managed_objects`
+     segment (see [Managed objects](#managed-objects)), then preview/apply a
+     to-objects sync
    - After object-side edits, preview first with `yaaif_agent_spec_sync_preview`
      then explicitly apply with `yaaif_agent_spec_sync_apply`
    - Make this spec the inventory only through `yaaif_agent_spec_adoption_preview`
@@ -89,13 +93,102 @@ If there is no `spec_id`:
 3. Direction (always preview before applying):
    - **Apply** (default): spec → live catalog
      (`yaaif_agent_spec_sync_preview` `to_objects`, then `yaaif_agent_spec_sync_apply`).
-     Use after editing `workflow_design` or slot `expected_name`. Skill pack
-     files are not overwritten.
+     Use after editing `workflow_design`, slot `expected_name` or
+     `managed_objects`. Skill pack files are not overwritten.
    - **Adopt** (explicit): live catalog → spec
      (`yaaif_agent_spec_sync_preview` `from_objects`, then `yaaif_agent_spec_sync_apply`).
-     Overwrites Scenario-owned names and graphs. Use only to take live drift,
-     not as the default finish step after create/bind.
-4. Report updated slots, applied objects, skipped items, and remaining drift.
+     Overwrites Scenario-owned names, graphs and `managed_objects` entries with
+     their live state. Use only to take live drift, not as the default finish
+     step after create/bind.
+4. Report updated slots, applied objects, `managed_objects` changes, `errors`,
+   skipped items, and remaining drift.
+
+## Managed objects
+
+Slot objects (agents, skills, workflows, MCP servers, ...) are created outside
+the Scenario and *bound* to a slot. The `managed_objects` segment is different:
+the Scenario declares run graders, triggers and sandbox environments, and a
+to-objects sync creates, updates and deletes them. Set it with
+`yaaif_agent_spec_update_segment` (`segment_key: "managed_objects"`, JSON in
+`payload`):
+
+```json
+{
+  "version": 1,
+  "graders": [
+    {"key": "accuracy", "workflow_slot_key": "wf.intake", "name": "Accuracy",
+     "description": "Did the run file the request correctly?", "enabled": true,
+     "spec": {
+       "questions": [{"id": "correct", "type": "boolean",
+                      "question": "Was the request filed under the right category?"}],
+       "min_pass_rate": 0.9, "eval_candidates": true}}
+  ],
+  "triggers": [
+    {"key": "on-failure", "workflow_slot_key": "wf.intake", "kind": "platform_event",
+     "name": "On failure", "config": {"event_types": ["ambient.run.failed.v1"]}}
+  ],
+  "sandbox_environments": [
+    {"name": "intake-etl", "description": "ETL sandbox",
+     "image": "ghcr.io/acme/etl@sha256:<64 hex>",
+     "cpu_millis": 2000, "memory_bytes": 2147483648,
+     "allowed_hosts": ["api.example.com"],
+     "connections": [{"connection": "sap", "actions": ["read"]}]}
+  ]
+}
+```
+
+- **Graders** score finished runs of a workflow with an LLM judge. `spec`:
+  `questions` (`id`, `type` `boolean` | `choice` | `scale`, `question`, plus
+  `expect` / `options` / `accept` / `skip_on`), optional `applies_when`,
+  `pass_threshold` / `fail_threshold` (default 0.7 / 0.3), `min_pass_rate`
+  (0..1), `model_config_id` (empty = tenant default), `eval_candidates` (failing
+  runs become candidate eval cases for review). `sample_rate` applies to chat
+  graders only; workflow graders grade every run. A new grader version starts
+  only when `spec` changes, so a re-sync never regrades runs.
+- **Triggers**: `kind` `cron` (`config.cron_expr`, `timezone`), `kafka`
+  (`kafka_topic`, optional `jsonpath_filter`), `webhook`, `platform_event`
+  (`event_types`: exact types such as `ambient.run.failed.v1`,
+  `ambient.run.grade_failed.v1`, `ambient.grader.standing_changed.v1`,
+  `chat.turn.grade_failed.v1`, or a prefix like `ambient.run.*`; optional
+  `jsonpath_filter` on the event envelope). Changing `kind` recreates the
+  trigger.
+- **Webhook secrets never go in a Scenario**: `config.webhook_secret` is
+  rejected. A secret is generated on create and kept on update; read or rotate
+  it through the trigger API.
+- **Sandbox environments** belong to the tenant, not a workflow (no
+  `workflow_slot_key`). `name` is lower-case letters, digits and dashes;
+  `image` must be pinned by digest (`@sha256:`). Applied through
+  code-execution-service, which checks size limits and egress on apply;
+  `connections` must already exist. Skipped when code execution is not
+  configured.
+
+Rules:
+
+- **Keys**: every entry is identified by `key`, or by `name` when `key` is
+  omitted, unique within its kind (and workflow). Renaming an entry keyed by
+  its name is a delete plus a create; give graders and triggers an explicit
+  `key` to rename them in place.
+- **Workflow binding**: graders and triggers name their workflow with
+  `workflow_slot_key`, the `slot_key` of a `workflow` slot of this Scenario,
+  and that slot must be bound before preview/apply. Rebinding the slot to
+  another workflow moves them (`replace`: old object deleted, new one created).
+- **Preview → apply**: saving the segment only validates shape (unknown fields
+  are a `400`). `yaaif_agent_spec_sync_preview` (`to_objects`) lists
+  `create` / `update` / `replace` / `delete`; apply it with
+  `yaaif_agent_spec_sync_apply` passing the `preview_id` (single use, 15
+  minutes) and the current `expected_version`. A failure on one object is
+  reported in `errors` and the rest still apply.
+- **Idempotent**: unchanged objects are not written; re-syncing an unchanged
+  Scenario previews and applies nothing.
+- **Removing an entry deletes the object** the Scenario created on the next
+  apply. Only objects the Scenario created are ever updated or deleted; an
+  object made outside it, even with the same name, is never touched (a grader
+  name already taken on the workflow fails with a conflict).
+- **Drift / adopt**: live edits to owned objects show as sync conflicts
+  (`slot_key` like `grader:wf.intake/accuracy`). Resolve them with
+  preview/apply: `to_objects` to restore the Scenario, or `from_objects`
+  (adopt) to copy the live state into the segment and forget objects deleted
+  live. After adopt, apply previews nothing.
 
 ## Ground rules
 

@@ -89,6 +89,9 @@ component list covering only what is needed:
 | Desktop skill | SAP GUI / local UI (`classification: desktop`) |
 | Desktop worker mapping | After desktop skill exists — map workers |
 | Ambient step skill | Only when a graph step needs a dedicated skill |
+| Run grader (`managed_objects`) | Ambient output quality matters (filing, extraction, classification) — judge runs, `eval_candidates: true` to feed review |
+| Failure trigger (`managed_objects`, `platform_event`) | Someone must act when a run fails or grades fail — start a handler workflow on `ambient.run.failed.v1` / `ambient.run.grade_failed.v1` |
+| Sandbox environment (`managed_objects`) | Code execution needs a custom image, size, egress hosts or connections |
 
 State the ambient pattern briefly when ambient is in scope (Linear default;
 see `yaaif-create-ambient` patterns).
@@ -129,6 +132,25 @@ only then publish and transition to `active`. `yaaif_plan_execution_resume`
 refreshes readiness/version and halts for conflicts or failed evidence. Later object edits in
 Claude Code stay on the spec automatically; use `/yaaif-sync-scenario` to pull or
 push the full inventory.
+
+Declare run graders, workflow triggers and sandbox environments in the
+Scenario's `managed_objects` segment instead of creating them by hand (shape and
+rules: `yaaif-scenario` skill, *Managed objects*). Graders and triggers name
+their workflow by `workflow_slot_key`, so write the segment after the workflow
+slot is bound, then preview (`to_objects`) and apply with `preview_id` +
+`expected_version`. Recommend:
+
+- a **grader** for each ambient workflow whose output is judged (right
+  category, complete extraction, correct posting), with `min_pass_rate` when
+  the owner wants a standing threshold and `eval_candidates: true` so failing
+  runs become eval cases for review;
+- a **`platform_event` trigger** on a failure-handling workflow for
+  `ambient.run.failed.v1` and/or `ambient.run.grade_failed.v1` (narrow with
+  `jsonpath_filter`, e.g. `$.data.workflow_id == "<id>"`), or
+  `ambient.grader.standing_changed.v1` to react when a grader's pass rate drops.
+
+Never put a webhook secret in the Scenario; read it from the trigger API after
+apply.
 
 Before mutating, call `yaaif_plan_execution_save` with the ordered steps (status
 `pending`). After each successful/failed step call

@@ -77,6 +77,31 @@ External HTTP stays at **Tool Call → MCP** — do not expect a raw HTTP palett
    `yaaif_agent_spec_sync_preview` (`to_objects`), review the diff, then apply
    that preview with `yaaif_agent_spec_sync_apply`. Only reverse direction
    (`from_objects`) when the user explicitly asks to adopt live catalog drift.
+   For a Scenario workflow, declare its triggers and run graders in the
+   Scenario's `managed_objects` segment (see below) rather than creating them
+   directly.
+
+## Graders and failure triggers
+
+When the workflow belongs to a Scenario, add these to `managed_objects`
+(`yaaif_agent_spec_update_segment`, `segment_key: "managed_objects"`; full
+shape in the `yaaif-scenario` skill) with `workflow_slot_key` set to the
+workflow's slot, then preview (`to_objects`) and apply with `preview_id` +
+`expected_version`:
+
+- **Run grader** when output quality matters: boolean/choice/scale
+  `questions`, optional `applies_when`, `min_pass_rate`, and
+  `eval_candidates: true` so failing runs become eval cases for review.
+- **Failure handling**: a `platform_event` trigger on a handler workflow with
+  `config.event_types` `["ambient.run.failed.v1"]` (or
+  `ambient.run.grade_failed.v1`, `ambient.grader.standing_changed.v1`),
+  narrowed with `jsonpath_filter` such as `$.data.workflow_id == "<id>"`.
+- `cron`, `kafka` and `webhook` triggers go here too. Never put
+  `webhook_secret` in the Scenario; it is generated on create and read or
+  rotated through the trigger API.
+
+A re-sync of an unchanged Scenario is a no-op; removing an entry and applying
+deletes the object the Scenario created.
 
 ## Cross-server copy
 
