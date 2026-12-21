@@ -1,8 +1,8 @@
 ---
 name: yaaif-create-mcp
 description: >-
-  Scaffold a YAA\F MCP server. HTTP servers deploy via mcp-deployments
-  (docker_compose or kubernetes_gitops). Command/stdio servers publish to the
+  Scaffold a YAA\F MCP server. HTTP servers deploy as Kubernetes MCPServer resources.
+  Command/stdio servers publish to the
   desktop Package Registry from a local codebase. Mint/bind scoped API keys when
   the MCP calls platform APIs. For customer/partner workspaces without monorepo access.
 ---
@@ -26,6 +26,18 @@ Task Progress:
 
 `yaaif-auth` completed.
 
+## Develop a first-party server
+
+1. Confirm the session and selected tenant. Call `yaaif_mcp_source_settings` to see the configured Git remote, target branch, and change policy. Admins connect the remote in **YAAIF Settings → MCP Source**.
+2. List managed projects with `yaaif_mcp_source_list`. Create a project with `yaaif_mcp_source_create`, or set `adopt: true` with the existing relative directory. For a new HTTP server, use the Go or Python scaffold and include its source files in the first change.
+3. Read files and the current head with `yaaif_mcp_source_read`. Use a new change UUID for a new change. Keep that UUID when updating an existing review branch.
+4. Call `yaaif_mcp_source_preview` with the expected head, commit message, and file edits. A rename is a deletion and addition in the same commit. Review the diff and call `yaaif_mcp_source_publish` with the same inputs, `prepared_at`, `preview_hash`, and `confirm: true`. Use the configured provider review, or resolve a stale-head response by reloading the branch and preparing a new preview.
+5. Call `yaaif_mcp_source_rebuild_test` with the pushed commit SHA and a new run UUID. Include the change UUID for a pull-request branch. For HTTP, supply the container port and MCP path. For stdio, choose the worker platform.
+6. Poll `yaaif_mcp_source_build_status`. When the HTTP preview is ready, inspect its discovered tools and runtime logs. When a stdio build reports `artifact_ready`, use `yaaif_mcp_source_install_test` with an explicitly selected test worker and confirm installation from the worker status.
+7. After merge, test the exact target-branch SHA if it differs from the tested branch SHA. Use `yaaif_mcp_source_deploy` for a ready HTTP build and an existing release deployment. Use the Package Registry install/upgrade operations for desktop targets.
+
+OpenCode routes these operations through `yaaif_mcp` with `source_*` actions. Use `action: help` to inspect the operation schema.
+
 ## Choose transport
 
 | Runtime | Path |
@@ -42,10 +54,7 @@ Command MCP (SAP GUI, Node stdio): **do not** `yaaif_mcp_deployment_create`. Ins
 
 ## Preflight (HTTP only)
 
-1. `yaaif_deployment_settings_status` — confirm docker / gitops / kubernetes / agent health
-2. `yaaif_deployment_settings_get` — note `default_deployment_method`
-3. For **kubernetes_gitops**: require **gitops** healthy before deploy; warn if **kubernetes** is degraded (secrets/logs may fail)
-4. See [references/deploy-methods.md](references/deploy-methods.md)
+Check `yaaif_deployment_settings_status` for Kubernetes, controller, and platform readiness. See [deployment workflow](references/deploy-methods.md).
 
 ## Design
 
@@ -68,13 +77,11 @@ Implement tools, build/push an image the customer's deployment-service can pull.
 ## Full deploy
 
 1. `yaaif_mcp_deployment_create` (`auto_register` + `auto_import_tools` true)
-   - Omit `deployment_method` to use tenant default from settings, or set `docker_compose` / `kubernetes_gitops`
    - `transport_type`: `STREAMABLE_HTTP` (default) or `SSE` — never raw `HTTP`
-   - K8s: prefer `endpoint_mode=docker_name` (auto Service DNS); `custom` + `endpoint_host` only when needed
 2. `yaaif_mcp_deployment_deploy`
-3. Poll `yaaif_mcp_deployment_status` (`phase`, `status_stages`, `generated_endpoint`, `kubernetes_namespace`)
-4. Logs: `yaaif_mcp_deployment_logs` (auto-routes compose `/logs` vs k8s `/k8s/logs`)
-5. K8s only: `yaaif_mcp_deployment_k8s_status` (pod + Deployment)
+3. Poll `yaaif_mcp_deployment_status` (`phase`, `status.conditions`, `generated_endpoint`, `resource.namespace`)
+4. Logs: `yaaif_mcp_deployment_logs`
+5. Kubernetes runtime: `yaaif_mcp_deployment_k8s_status` (pod + Deployment)
 6. `yaaif_mcp_deployment_register` if needed
 
 ## Day-2 lifecycle
@@ -103,7 +110,7 @@ Use `yaaif_mcp_server_copy` with source/destination profile ids. Preview first, 
 
 ## Fallback
 
-`yaaif_mcp_link_or_create` against an already-running endpoint; optional `yaaif_mcp_server_refresh`. Still mint/bind an API key if that endpoint calls platform APIs. Use when deployment-service is unavailable or the MCP runs outside YAA\F-managed compose/GitOps.
+`yaaif_mcp_link_or_create` against an already-running endpoint; optional `yaaif_mcp_server_refresh`. Still mint/bind an API key if that endpoint calls platform APIs. Use when deployment-service is unavailable or the MCP runs outside YAA\F-managed Kubernetes.
 
 ## Verify
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 CONTRACT = json.loads((Path(__file__).resolve().parents[1] / "plugin-contract.json").read_text(encoding="utf-8"))
 PLUGIN_VERSION = CONTRACT["pluginVersions"]["claude"]
-MCP_PACKAGE = CONTRACT["mcpPackage"]
+MCP_PACKAGE = CONTRACT.get("launcherPackages", {}).get("claude", CONTRACT["mcpPackage"])
 EXPECTED_SKILLS = tuple(CONTRACT["coreSkills"])
 EXPECTED_COMMANDS = tuple(CONTRACT["commands"])
 

@@ -1,7 +1,14 @@
 {
   "contractVersion": 1,
   "bridgeVersion": "1.7.0",
-  "mcpPackage": "@yaaif/platform-mcp@1.3.7",
+  "mcpPackage": "@yaaif/platform-mcp@1.7.0",
+  "launcherPackages": {
+    "cursor": "@yaaif/platform-mcp@1.3.7",
+    "claude": "@yaaif/platform-mcp@1.3.7",
+    "codex": "@yaaif/platform-mcp@1.3.7",
+    "vscode": "@yaaif/platform-mcp@1.3.7",
+    "intellij": "@yaaif/platform-mcp@1.3.7"
+  },
   "pluginVersions": {
     "cursor": "1.7.0",
     "claude": "1.7.0",
@@ -89,6 +96,7 @@
     "registerAmbient",
     "registerMcp",
     "registerMcpDeploymentTools",
+    "registerMcpSourceTools",
     "registerApiKeyTools",
     "registerUserTools",
     "registerCredentialTools",
@@ -171,21 +179,57 @@
       "yaaif_skill_security",
       "yaaif_skill_security_scan",
       "yaaif_skill_security_report"
+    ],
+    "mcpSource": [
+      "yaaif_mcp_source_settings",
+      "yaaif_mcp_source_list",
+      "yaaif_mcp_source_create",
+      "yaaif_mcp_source_create_status",
+      "yaaif_mcp_source_read",
+      "yaaif_mcp_source_preview",
+      "yaaif_mcp_source_publish",
+      "yaaif_mcp_source_rebuild_test",
+      "yaaif_mcp_source_merge",
+      "yaaif_mcp_source_merge_status",
+      "yaaif_mcp_source_builds",
+      "yaaif_mcp_source_build_status",
+      "yaaif_mcp_source_build_logs",
+      "yaaif_mcp_source_deploy",
+      "yaaif_mcp_source_install_test",
+      "yaaif_mcp_source_test_install_status",
+      "yaaif_mcp_source_test_package_status",
+      "yaaif_mcp_source_preview_remove"
     ]
   },
   "openCode": {
     "maxTools": 120,
     "requiredExpose": [
       "yaaif_features",
-      "yaaif_wiki_pages_list",
-      "yaaif_wiki_page_get",
-      "yaaif_wiki_graph",
-      "yaaif_wiki_common_status",
-      "yaaif_platform_update_status",
-      "yaaif_platform_update_jobs_list",
-      "yaaif_platform_update_job_get",
+      "yaaif_planning",
+      "yaaif_credentials",
+      "yaaif_wiki",
+      "yaaif_updates",
       "yaaif_skill_security"
     ],
-    "notes": "Curated for model tool limits. Advanced/destructive administration, duplicate aliases, Wiki proposal/rebuild inspection and other specialized tools remain available in other IDEs and yaaif tools call. Wiki and platform-update tools are read-only."
+    "requiredRouters": [
+      "yaaif_access",
+      "yaaif_agents",
+      "yaaif_api_keys",
+      "yaaif_credentials",
+      "yaaif_deployments",
+      "yaaif_desktop",
+      "yaaif_files",
+      "yaaif_mcp",
+      "yaaif_migration",
+      "yaaif_operations",
+      "yaaif_plans",
+      "yaaif_scenarios",
+      "yaaif_scenario_admin",
+      "yaaif_skills",
+      "yaaif_updates",
+      "yaaif_wiki",
+      "yaaif_workflows"
+    ],
+    "notes": "OpenCode exposes stable auth, diagnostics, docs, local-tool, governance and read-only tools plus function-based domain routers. Router action=help lists actions with short descriptions. Filter action names and summaries with query, or use operation for one full description and input schema. Other IDEs and the CLI retain the full flat tool contract. Wiki and platform-update operations are read-only."
   }
 }

@@ -4,15 +4,14 @@ The Claude Code plugin does **not** bundle MCP source. Marketplace and
 `npx` installs start:
 
 ```text
-npx -y @yaaif/platform-mcp@1.7.0 --client claude
-npx -y @yaaif/platform-mcp@1.7.0 --install --client claude
+npx -y @yaaif/platform-mcp@1.3.7 --client claude
+npx -y @yaaif/platform-mcp@1.3.7 --install --client claude
 ```
 
 That package is built from
 [`yaaif/platform-mcp`](https://github.com/yaaif/platform-mcp).
-`@yaaif/platform-mcp@1.7.0` is on the public npm registry
-(`npm view @yaaif/platform-mcp version`). Marketplace installs start the
-bridge from that pin.
+The marketplace launcher uses the published bridge recorded in
+`launcherPackages.claude` in the shared plugin contract.
 
 ## Publish checklist (npm org access required)
 
@@ -37,10 +36,11 @@ bridge from that pin.
    npm view @yaaif/platform-mcp version
    ```
 
-   Expected: `1.7.0` (or the version pinned in this repo’s [`.mcp.json`](../.mcp.json)).
+   Confirm that the returned version matches the release you just published.
 
-3. Keep this plugin’s `.mcp.json` pin in lockstep with the published version.
-   Do not bump the pin until `npm view` reports that version.
+3. Update `.mcp.json` and the canonical `platform-mcp/plugin-contract.json` together.
+   When Claude uses the default `mcpPackage`, remove the `launcherPackages.claude`
+   override. Run `scripts/integrations/sync-plugin-content.py` from the platform monorepo.
 
 4. Smoke-test:
 

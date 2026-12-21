@@ -37,7 +37,7 @@ First call `yaaif_features`. If `wiki` is `permission_denied`, request `agent.me
 - `yaaif_wiki_rebuild_preview`: explain what a rebuild would do; it does not start one.
 - `yaaif_wiki_rebuild_latest`, `yaaif_wiki_rebuild_runs_list`, `yaaif_wiki_rebuild_get`: report run status and activity without cancelling.
 
-OpenCode exposes only page search/get, graph, and Common status to preserve its tool budget. Other specialized inspection remains available in the other IDE bridges and through `yaaif tools call` / `yaaif wiki …`.
+OpenCode exposes the same read-only workflow through the `yaaif_wiki` router. Use actions `pages_list`, `page_get`, `graph`, `common_status`, `proposals_list`, `proposal_get`, `rebuild_preview`, `rebuild_latest`, `rebuild_runs_list`, and `rebuild_get`; pass operation inputs in `arguments`. Call `yaaif_wiki` with `action=help` for schemas.
 
 ## Done when
 

@@ -1,65 +1,9 @@
-# MCP deployment methods (compose vs Kubernetes GitOps)
+# Deploy an HTTP MCP server
 
-Both methods use the same bridge tools. Deployment-service branches on `deployment_method`.
+YAAIF deployment-service reconciles HTTP servers as Kubernetes `MCPServer` resources. Check `yaaif_deployment_settings_status` before rollout.
 
-## Preflight
+For first-party projects, submit and test a pushed commit with `yaaif_mcp_source_rebuild_test`. Check `yaaif_mcp_source_build_status` for the commit, image digest, preview deployment ID, build log, and discovered tools. Promote with `yaaif_mcp_source_deploy` after building the target-branch revision.
 
-1. `yaaif_deployment_settings_status`
-2. `yaaif_deployment_settings_get` — note `default_deployment_method`
+For an already published image, create a draft with `yaaif_mcp_deployment_create`, call `yaaif_mcp_deployment_deploy`, then inspect `yaaif_mcp_deployment_status`. Use `yaaif_mcp_deployment_k8s_status` for pods and `yaaif_mcp_deployment_logs` for runtime output. Register the server if automatic registration is disabled.
 
-| Component | Needed for compose | Needed for kubernetes_gitops |
-|-----------|--------------------|---------------------------|
-| docker | Healthy | Optional |
-| gitops | Optional | **Required** (repo dir configured in Admin) |
-| kubernetes | Optional | Recommended (secrets + `/k8s/*` status/logs) |
-| agent_service / api_server | Register / credentials | Same |
-
-Plugin settings tools are **read-only**. Configure GitOps repo / kube enablement in Admin → Deployment service.
-
-## Field matrix
-
-| Field | docker_compose | kubernetes_gitops |
-|-------|----------------|-------------------|
-| `deployment_method` | `docker_compose` | `kubernetes_gitops` |
-| `endpoint_mode` | `docker_name` (compose DNS), or `localhost` / `custom` | Prefer `docker_name` → auto Service DNS; `custom` + `endpoint_host` only if needed |
-| `transport_type` | `STREAMABLE_HTTP` or `SSE` | Same |
-| `secret_env` | Injected into compose env | Upserted as K8s secrets (needs k8s client) |
-| `registry_credential_id` | docker login before pull | ImagePullSecret |
-| Namespace / overlay | N/A (`compose_file_path`) | Auto (`kubernetes_namespace`, `gitops_overlay_path`) — not create inputs |
-
-## Happy path
-
-```
-settings_status → create → deploy → status (poll) → logs → [k8s_status] → register → api_key_bind
-```
-
-### Poll hints
-
-- `phase`: `deploying` → `running` (or `sync_pending` / `failed`)
-- `status_stages`: deployment_requested → deployment_added → …
-- `generated_endpoint`: catalog registration target
-- K8s: `kubernetes_namespace`, then `yaaif_mcp_deployment_k8s_status`
-
-### Logs
-
-`yaaif_mcp_deployment_logs` auto-routes:
-
-- compose → `GET …/logs`
-- kubernetes_gitops → `GET …/k8s/logs`
-
-## Day-2
-
-| Action | Tool |
-|--------|------|
-| Change image/env/secrets | `yaaif_mcp_deployment_update` → `yaaif_mcp_deployment_redeploy` |
-| Force rollout | `yaaif_mcp_deployment_redeploy` |
-| Stop | `yaaif_mcp_deployment_stop` |
-| Delete | `yaaif_mcp_deployment_delete` (`cascade_agent` default true) |
-
-## When to use `yaaif_mcp_link_or_create`
-
-- MCP already running outside deployment-service
-- Local/dev endpoint only
-- Deployment-service / GitOps not available for the tenant
-
-Still use `yaaif_api_key_*` if that MCP calls platform APIs.
+Registry credentials authorize image pulls. Runtime secrets use `secret_env` and client secret headers. Use a scoped platform API key for MCP servers that call YAAIF APIs.

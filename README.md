@@ -17,11 +17,8 @@ claude plugin marketplace add yaaif/claude-plugin
 claude plugin install yaaif-platform@yaaif
 ```
 
-The installer downloads the matching `v1.7.0` source into
-`~/.yaaif/claude/plugin`. Use that path with `claude --plugin-dir` or as a local
-marketplace instead of cloning. Source controls: `--plugin-src`, `--plugin-ref`,
-`--plugin-sha256`, and `--plugin-source-base-url` for enterprise mirrors.
-
+The published bridge installer configures the platform profile. The Claude
+marketplace commands install the plugin and its skills.
 The installer asks you to choose hosted `https://platform.yaaif.ai` or type
 another YAAIF URL. Non-interactive: `--yaaif-url https://your.yaaif.host` or
 `--profile hosted`.
@@ -147,8 +144,9 @@ claude plugin validate . --strict
 ```
 
 Release order: publish `@yaaif/platform-mcp@<version>` from [yaaif/platform-mcp](https://github.com/yaaif/platform-mcp) →
-confirm with `npm view @yaaif/platform-mcp version` → bump the pin in
-[`.mcp.json`](.mcp.json) → install and smoke-test with `claude --plugin-dir` →
+confirm with `npm view @yaaif/platform-mcp version` → align
+[`.mcp.json`](.mcp.json) and the shared contract's `launcherPackages.claude`
+with the published bridge → install and smoke-test with `claude --plugin-dir` →
 submit the tested repository to the Claude Code plugin directory (see
 [`docs.claude.com`](https://docs.claude.com) for current submission steps).
 
