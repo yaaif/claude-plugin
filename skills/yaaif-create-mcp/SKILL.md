@@ -28,15 +28,7 @@ Task Progress:
 
 ## Develop a first-party server
 
-1. Confirm the session and selected tenant. Call `yaaif_mcp_source_settings` to see the configured Git remote, target branch, and change policy. Admins connect the remote in **YAAIF Settings → MCP Source**.
-2. List managed projects with `yaaif_mcp_source_list`. Create a project with `yaaif_mcp_source_create`, or set `adopt: true` with the existing relative directory. For a new HTTP server, use the Go or Python scaffold and include its source files in the first change.
-3. Read files and the current head with `yaaif_mcp_source_read`. Use a new change UUID for a new change. Keep that UUID when updating an existing review branch.
-4. Call `yaaif_mcp_source_preview` with the expected head, commit message, and file edits. A rename is a deletion and addition in the same commit. Review the diff and call `yaaif_mcp_source_publish` with the same inputs, `prepared_at`, `preview_hash`, and `confirm: true`. Use the configured provider review, or resolve a stale-head response by reloading the branch and preparing a new preview.
-5. Call `yaaif_mcp_source_rebuild_test` with the pushed commit SHA and a new run UUID. Include the change UUID for a pull-request branch. For HTTP, supply the container port and MCP path. For stdio, choose the worker platform.
-6. Poll `yaaif_mcp_source_build_status`. When the HTTP preview is ready, inspect its discovered tools and runtime logs. When a stdio build reports `artifact_ready`, use `yaaif_mcp_source_install_test` with an explicitly selected test worker and confirm installation from the worker status.
-7. After merge, test the exact target-branch SHA if it differs from the tested branch SHA. Use `yaaif_mcp_source_deploy` for a ready HTTP build and an existing release deployment. Use the Package Registry install/upgrade operations for desktop targets.
-
-OpenCode routes these operations through `yaaif_mcp` with `source_*` actions. Use `action: help` to inspect the operation schema.
+To keep the source in Git and let YAA\F build, review, deploy and roll back the server or desktop tool, follow [references/first-party.md](references/first-party.md). Managed Git access must be set up by an administrator in **YAA\F Settings → MCP Git**.
 
 ## Choose transport
 

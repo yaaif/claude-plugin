@@ -97,6 +97,7 @@
     "registerMcp",
     "registerMcpDeploymentTools",
     "registerMcpSourceTools",
+    "registerMcpWorkspaceTools",
     "registerApiKeyTools",
     "registerUserTools",
     "registerCredentialTools",
@@ -198,7 +199,12 @@
       "yaaif_mcp_source_install_test",
       "yaaif_mcp_source_test_install_status",
       "yaaif_mcp_source_test_package_status",
-      "yaaif_mcp_source_preview_remove"
+      "yaaif_mcp_source_preview_remove",
+      "yaaif_mcp_source_create_check",
+      "yaaif_mcp_source_push_preview",
+      "yaaif_mcp_source_push",
+      "yaaif_mcp_source_releases",
+      "yaaif_mcp_source_rollback"
     ]
   },
   "openCode": {

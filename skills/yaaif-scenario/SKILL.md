@@ -44,7 +44,10 @@ When the prompt includes `spec_id` (and usually `slug` / `name`):
    maintenance:
    - Every write includes the loaded `expected_version`. On `409`, reload and
      explicitly merge/reapply; never silently overwrite a concurrent edit.
-   - Identity / story: `yaaif_agent_spec_update` or `yaaif_agent_spec_update_segment`
+   - Identity / story: `yaaif_agent_spec_update`, with every changed section in
+     one `segments` list. Each save raises the version, so parallel saves conflict
+   - `yaaif_agent_spec_get` returns an outline. Name the sections you will rewrite
+     in `segments` to read their full text first
    - Requirements / architecture: `yaaif_agent_spec_upsert_requirement` and
      `yaaif_agent_spec_upsert_slot` (bulk replacement requires `replace_all`)
    - Bind reuse: `yaaif_agent_spec_bind` (`source` defaults to `agent_spec`)
@@ -74,7 +77,7 @@ If there is no `spec_id`:
 3. Otherwise create now with `yaaif_agent_spec_create`:
    - `slug` kebab-case, unique in the tenant
    - `name`, `description`
-   - `segments` from the use-case story (overview, architecture, benefits; include
+   - `segments` from the use-case story (identity, problem_outcome, architecture, benefits_value; include
      `workflow_design` when ambient graphs are planned)
    - `slots` from the intended catalog objects (`kind` + `expected_name` +
      `slot_key`)
