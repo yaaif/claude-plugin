@@ -14,7 +14,8 @@
     "claude": "1.7.0",
     "codex": "1.7.0",
     "vscode": "1.7.0",
-    "intellij": "1.7.0"
+    "intellij": "1.7.0",
+    "antigravity": "1.7.0"
   },
   "clientIds": {
     "cli": "yaaif-cli",
@@ -23,7 +24,8 @@
     "codex": "yaaif-codex",
     "vscode": "yaaif-vscode",
     "intellij": "yaaif-intellij",
-    "opencode": "yaaif-opencode"
+    "opencode": "yaaif-opencode",
+    "antigravity": "yaaif-antigravity"
   },
   "coreSkills": [
     "yaaif-auth",

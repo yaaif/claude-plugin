@@ -70,7 +70,7 @@ Task Progress:
 | `evidence_analyze` | `true` if analyze was called |
 | `evidence_telemetry` | e.g. `["insights","ambient_logs"]` |
 | `partial_errors` | Object (use `{}` when none) |
-| `source` | `cursor` \| `vscode` \| `intellij` \| `codex` \| `claude-code` \| `admin_ui` |
+| `source` | `cursor` \| `vscode` \| `intellij` \| `codex` \| `claude-code` \| `antigravity` \| `admin_ui` |
 | `ide_client` | Optional free text |
 | `diagnosed_at` | Optional RFC3339; server sets actor identity from auth |
 
