@@ -19,3 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Inventory, feature contract, and shared skills
         run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/check-plugin.py --require-skill-sync
+      # npx cannot start a version that is not on npm, so such a pin breaks every new install.
+      - name: The pinned bridge is published
+        run: |
+          pin="$(grep -o '@yaaif/platform-mcp@[0-9][0-9A-Za-z.-]*' .mcp.json | head -1)"
+          test -n "$pin" && test -n "$(npm view "$pin" version)" || { echo "::error::${pin:-no pin} is not published on npm"; exit 1; }
