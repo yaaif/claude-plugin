@@ -5,14 +5,14 @@ Claude-Code-native skills and slash commands for authenticated YAAIF planning,
 skill creation, MCP deployment, scenario lifecycle, ambient workflows,
 diagnostics, platform tools, and read-only operations support.
 
-**Version:** 1.7.0
+**Version:** 1.7.1
 **Logo:** [`assets/logo.svg`](assets/logo.svg)
 
 ## Install
 
 ```bash
 cd ~
-npx -y @yaaif/platform-mcp@1.3.7 --install --client claude
+npx -y @yaaif/platform-mcp@1.7.1 --install --client claude
 claude plugin marketplace add yaaif/claude-plugin
 claude plugin install yaaif-platform@yaaif
 ```
@@ -36,7 +36,7 @@ claude --plugin-dir /path/to/claude-plugin
 The plugin starts:
 
 ```text
-npx -y @yaaif/platform-mcp@1.3.7 --client claude
+npx -y @yaaif/platform-mcp@1.7.1 --client claude
 ```
 
 Node.js 20 or later is required. Run `/yaaif-platform:yaaif-login` (or

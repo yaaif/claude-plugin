@@ -1,21 +1,14 @@
 {
   "contractVersion": 1,
-  "bridgeVersion": "1.7.0",
-  "mcpPackage": "@yaaif/platform-mcp@1.7.0",
-  "launcherPackages": {
-    "cursor": "@yaaif/platform-mcp@1.3.7",
-    "claude": "@yaaif/platform-mcp@1.3.7",
-    "codex": "@yaaif/platform-mcp@1.3.7",
-    "vscode": "@yaaif/platform-mcp@1.3.7",
-    "intellij": "@yaaif/platform-mcp@1.3.7"
-  },
+  "bridgeVersion": "1.7.1",
+  "mcpPackage": "@yaaif/platform-mcp@1.7.1",
   "pluginVersions": {
-    "cursor": "1.7.0",
-    "claude": "1.7.0",
-    "codex": "1.7.0",
-    "vscode": "1.7.0",
-    "intellij": "1.7.0",
-    "antigravity": "1.7.0"
+    "cursor": "1.7.1",
+    "claude": "1.7.1",
+    "codex": "1.7.1",
+    "vscode": "1.7.1",
+    "intellij": "1.7.1",
+    "antigravity": "1.7.1"
   },
   "clientIds": {
     "cli": "yaaif-cli",

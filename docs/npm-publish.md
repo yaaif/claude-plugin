@@ -4,8 +4,8 @@ The Claude Code plugin does **not** bundle MCP source. Marketplace and
 `npx` installs start:
 
 ```text
-npx -y @yaaif/platform-mcp@1.3.7 --client claude
-npx -y @yaaif/platform-mcp@1.3.7 --install --client claude
+npx -y @yaaif/platform-mcp@1.7.1 --client claude
+npx -y @yaaif/platform-mcp@1.7.1 --install --client claude
 ```
 
 That package is built from
