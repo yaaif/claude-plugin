@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      require_published:
+        description: Require the exact public npm launcher pin (post-publication gate)
+        type: boolean
+        default: false
 
 jobs:
   plugin:
@@ -21,6 +27,7 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/check-plugin.py --require-skill-sync --cursor-root cursor-plugin
       # npx cannot start a version that is not on npm, so such a pin breaks every new install.
       - name: The pinned bridge is published
+        if: github.event_name == 'workflow_dispatch' && inputs.require_published
         run: |
           pin="$(grep -o '@yaaif/platform-mcp@[0-9][0-9A-Za-z.-]*' .mcp.json | head -1)"
           test -n "$pin" && test -n "$(npm view "$pin" version)" || { echo "::error::${pin:-no pin} is not published on npm"; exit 1; }

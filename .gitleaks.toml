@@ -1,0 +1,12 @@
+# Scan immutable source snapshots before packaging. Do not allowlist real credentials.
+title = "YAAIF integration release"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic tests and package integrity hashes"
+paths = [
+  '''\.(test|spec)\.[cm]?[jt]sx?$''',
+  '''(^|/)__fixtures__/''',
+  '''(^|/)package-lock\.json$''',
+]

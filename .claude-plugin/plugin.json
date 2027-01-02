@@ -2,11 +2,12 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "yaaif-platform",
   "displayName": "YAAIF",
-  "description": "Authenticate to YAA\\F, plan use cases, create and maintain scenarios (Agent Specs), and create skills, MCP deployments, and ambient workflows from Claude Code; manage tenant governance through confirmed policy proposals.",
+  "description": "Authenticate to YAA\\F, plan use cases, create and maintain scenarios (Agent Specs), and create skills, MCP deployments, and ambient workflows from Claude Code; manage tenant governance through confirmed policy proposals. Published by BeezLabs US Inc.",
   "version": "1.7.1",
   "author": {
-    "name": "YAA\\F / BeezLabs",
-    "email": "support@yaaif.com"
+    "name": "Karthikeyan Venkatesan",
+    "email": "kn@beezlabs.com",
+    "url": "https://beezlabs.com"
   },
   "homepage": "https://github.com/yaaif/claude-plugin",
   "repository": "https://github.com/yaaif/claude-plugin",
@@ -85,5 +86,14 @@
       "description": "Optional absolute path to client private key PEM for mTLS",
       "sensitive": true
     }
+  },
+  "network": {
+    "hosts": [
+      "platform.yaaif.ai",
+      "registry.npmjs.org",
+      "github.com",
+      "raw.githubusercontent.com",
+      "codeload.github.com"
+    ]
   }
 }

@@ -66,7 +66,7 @@ def check_inventory(root: Path) -> list[str]:
     plugin_path = root / ".claude-plugin" / "plugin.json"
     mcp_path = root / ".mcp.json"
     marketplace_path = root / ".claude-plugin" / "marketplace.json"
-    logo = root / "assets" / "logo.svg"
+    logo = root / "assets" / "logo.png"
 
     if not plugin_path.is_file():
         return [f"missing {plugin_path}"]
@@ -102,7 +102,7 @@ def check_inventory(root: Path) -> list[str]:
             errors.append(f"marketplace.json plugin version != {PLUGIN_VERSION}")
 
     if not logo.is_file():
-        errors.append("missing assets/logo.svg")
+        errors.append("missing assets/logo.png")
 
     skills_dir = root / "skills"
     for name in EXPECTED_SKILLS:

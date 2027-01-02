@@ -2,8 +2,9 @@
   "name": "yaaif",
   "description": "YAA\\F Claude Code plugins for authenticated planning, scenarios, skills, MCP deployments, and ambient workflows.",
   "owner": {
-    "name": "YAA\\F / BeezLabs",
-    "url": "https://github.com/yaaif"
+    "name": "BeezLabs US Inc",
+    "email": "kn@beezlabs.com",
+    "url": "https://beezlabs.com"
   },
   "plugins": [
     {

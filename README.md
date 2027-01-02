@@ -1,12 +1,14 @@
 # YAAIF for Claude Code
 
+**Publisher:** BeezLabs US Inc · **Author:** Karthikeyan Venkatesan (kn@beezlabs.com)
+
 The YAAIF Claude Code plugin provides a local stdio MCP bridge and
 Claude-Code-native skills and slash commands for authenticated YAAIF planning,
 skill creation, MCP deployment, scenario lifecycle, ambient workflows,
 diagnostics, platform tools, and read-only operations support.
 
 **Version:** 1.7.1
-**Logo:** [`assets/logo.svg`](assets/logo.svg)
+**Logo:** [`assets/logo.png`](assets/logo.png)
 
 ## Install
 
@@ -159,3 +161,7 @@ See [CHANGELOG.md](CHANGELOG.md) and [docs/npm-publish.md](docs/npm-publish.md).
 OpenCode: `/yaaif-governance`. Cursor/Claude Code: the `yaaif-governance` command or skill. Codex: `$yaaif-governance`. VS Code/JetBrains: **YAAIF: Governance Agent** (JetBrains copies the bundled instructions for AI Assistant).
 
 Requires a bridge and backend containing the governance tools, validation routes and conditional-write middleware. Prepare and test the packages together before publishing; do not point a live install at an unpublished version. A saved configuration does not by itself prove runtime enforcement.
+
+## Network and data handling
+
+The plugin downloads the pinned bridge from npm and connects to your configured YAAIF platform. The manifest declares the known hosted and package/source hosts; self-hosted deployments may use other user-selected endpoints. Login tokens and tenant selection belong to the local Claude client profile.
